@@ -142,7 +142,35 @@ public class File {
         /// <summary>
         /// Where to resume the next playback.
         /// </summary>
-        public TimeSpan? ResumePosition { get; set; }
+        [JsonIgnore]
+        public TimeSpan? ResumePosition {
+            get => _resumePosition;
+            set => _resumePosition = value is { Ticks: > 0 } ? value : null;
+        }
+
+        private TimeSpan? _resumePosition;
+
+        /// <summary>
+        /// Shoko Server 6 wire name for <see cref="ResumePosition"/>. Always
+        /// sent (zero when unset) so the server clears stale progress.
+        /// </summary>
+        [JsonPropertyName("ProgressPosition")]
+        public TimeSpan ProgressPosition {
+            get => _resumePosition ?? TimeSpan.Zero;
+            set => ResumePosition = value;
+        }
+
+        /// <summary>
+        /// Required by Shoko Server 6. Carried over from the server's
+        /// existing entry on export so tags are not wiped.
+        /// </summary>
+        public List<string> UserTags { get; set; } = new();
+
+        public int? LastVideoStreamIndex { get; set; }
+
+        public int? LastAudioStreamIndex { get; set; }
+
+        public int? LastSubtitleStreamIndex { get; set; }
 
         /// <summary>
         /// Total number of times the file have been watched.

@@ -451,8 +451,18 @@ public class ShokoApiClient : IDisposable {
         }
     }
 
-    public Task<File.UserStats> PutFileUserStats(string fileId, File.UserStats userStats, string? apiKey = null)
-        => Post<File.UserStats, File.UserStats>($"/api/v3/File/{fileId}/UserStats", HttpMethod.Put, userStats, apiKey);
+    public async Task<File.UserStats> PutFileUserStats(string fileId, File.UserStats userStats, string? apiKey = null) {
+        // Shoko Server 6 replaces the whole entry on PUT, so keep the fields
+        // Jellyfin doesn't track (user tags, last stream choices).
+        if (await GetFileUserStats(fileId, apiKey) is { } existing) {
+            if (userStats.UserTags.Count == 0)
+                userStats.UserTags = existing.UserTags;
+            userStats.LastVideoStreamIndex ??= existing.LastVideoStreamIndex;
+            userStats.LastAudioStreamIndex ??= existing.LastAudioStreamIndex;
+            userStats.LastSubtitleStreamIndex ??= existing.LastSubtitleStreamIndex;
+        }
+        return await Post<File.UserStats, File.UserStats>($"/api/v3/File/{fileId}/UserStats", HttpMethod.Put, userStats, apiKey);
+    }
 
     public async Task<bool> ScrobbleFile(string fileId, string episodeId, string eventName, bool watched, string apiKey)
         => await Get($"/api/v3/File/{fileId}/Scrobble?event={eventName}&episodeID={episodeId}&watched={watched}", HttpMethod.Patch, apiKey) is { } response &&
