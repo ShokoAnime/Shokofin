@@ -233,7 +233,7 @@ public class SignalRConnectionManager {
     }
 
     private async Task OnReleaseSaved(IReleaseSavedEventArgs eventArgs0) {
-        if (await ApiClient.GetFile(eventArgs0.FileId.ToString()) is not { } file) {
+        if (await ApiClient.GetFile(eventArgs0.FileId.ToString(), refreshCache: true) is not { } file) {
             Logger.LogDebug("File not found; {VideoId}", eventArgs0.FileId);
             return;
         }

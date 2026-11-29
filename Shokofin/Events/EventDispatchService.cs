@@ -255,19 +255,26 @@ public class EventDispatchService {
                 return;
             }
 
-            // Hold back the file until Shoko has created the episodes and
-            // series it's linked to, or until we've waited long enough.
-            if (!skipUnresolvedCheck && changes.Last().Reason is not UpdateReason.MetadataRemoved && await HasUnresolvedCrossReferences(fileId, insertedAt.HasValue ? null : changes.Select(t => t.Event).LastOrDefault(e => e.HasCrossReferences))) {
-                var firstInsertedAt = insertedAt ?? DateTime.Now;
-                var waited = DateTime.Now - firstInsertedAt;
-                if (waited < UnresolvedFileMaxWait) {
-                    Logger.LogDebug("Holding back {EventCount} file change events until the linked episodes and series are available. (File={FileId},Waited={Waited})", changes.Count, fileId, waited);
-                    AddUnresolvedFile(fileId, changes, trackerId, firstInsertedAt);
-                    keepTracker = true;
-                    return;
-                }
+            if (changes.Last().Reason is not UpdateReason.MetadataRemoved) {
+                // Refresh the cache so the processing that follows sees the same
+                // cross-references as Shoko. The cached file can predate Shoko
+                // linking it to the series.
+                var file = await ApiClient.GetFile(fileId.ToString(), refreshCache: true);
 
-                Logger.LogWarning("Processing {EventCount} file change events with unresolved cross-references after waiting {Waited}. (File={FileId})", changes.Count, waited, fileId);
+                // Hold back the file until Shoko has created the episodes and
+                // series it's linked to, or until we've waited long enough.
+                if (!skipUnresolvedCheck && HasUnresolvedCrossReferences(file, insertedAt.HasValue ? null : changes.Select(t => t.Event).LastOrDefault(e => e.HasCrossReferences))) {
+                    var firstInsertedAt = insertedAt ?? DateTime.Now;
+                    var waited = DateTime.Now - firstInsertedAt;
+                    if (waited < UnresolvedFileMaxWait) {
+                        Logger.LogDebug("Holding back {EventCount} file change events until the linked episodes and series are available. (File={FileId},Waited={Waited})", changes.Count, fileId, waited);
+                        AddUnresolvedFile(fileId, changes, trackerId, firstInsertedAt);
+                        keepTracker = true;
+                        return;
+                    }
+
+                    Logger.LogWarning("Processing {EventCount} file change events with unresolved cross-references after waiting {Waited}. (File={FileId})", changes.Count, waited, fileId);
+                }
             }
 
             Logger.LogInformation("Processing {EventCount} file change events… (File={FileId})", changes.Count, fileId);
@@ -431,12 +438,10 @@ public class EventDispatchService {
         }
     }
 
-    private async Task<bool> HasUnresolvedCrossReferences(int fileId, IFileEventArgs? fileEvent) {
+    private static bool HasUnresolvedCrossReferences(API.Models.File? file, IFileEventArgs? fileEvent) {
         if (fileEvent is not null && fileEvent.CrossReferences.All(xref => xref.ShokoSeriesId.HasValue && xref.ShokoEpisodeId.HasValue))
             return false;
 
-        // Refresh the cache so the processing that follows sees the same cross-references.
-        var file = await ApiClient.GetFile(fileId.ToString(), refreshCache: true);
         if (file is null)
             return false;
 
