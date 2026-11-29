@@ -131,7 +131,6 @@ public class File {
         /// True if the server can access the the <see cref="Location.RelativePath"/> at
         /// the moment of requesting the data.
         /// </summary>
-        [JsonPropertyName("Accessible")]
         public bool IsAccessible { get; set; } = false;
     }
 
