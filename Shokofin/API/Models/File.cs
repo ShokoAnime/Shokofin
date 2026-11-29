@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Shokofin.API.Models;
@@ -144,6 +145,16 @@ public class File {
         public TimeSpan? ResumePosition { get; set; }
 
         /// <summary>
+        /// Shoko Server 6 renamed <see cref="ResumePosition"/>, and uses zero
+        /// instead of null. Both are sent, since each server version ignores
+        /// the one it doesn't know.
+        /// </summary>
+        public TimeSpan ProgressPosition {
+            get => ResumePosition ?? TimeSpan.Zero;
+            set => ResumePosition = value > TimeSpan.Zero ? value : null;
+        }
+
+        /// <summary>
         /// Total number of times the file have been watched.
         /// </summary>
         public int WatchedCount { get; set; }
@@ -165,5 +176,12 @@ public class File {
         public virtual bool IsEmpty {
             get => ResumePosition == null && LastWatchedAt == null && WatchedCount == 0;
         }
+
+        /// <summary>
+        /// Fields Jellyfin doesn't track, sent back as received since Shoko
+        /// Server 6 replaces the whole entry on update.
+        /// </summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? ExtraData { get; set; }
     }
 }
