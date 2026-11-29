@@ -80,7 +80,7 @@ public static partial class TextUtility {
     private static readonly Regex SynopsisCleanMiscLines = new(@"(?:^\*|\n\* Based)[^\r\n$]+|\n--{2,5}\s*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex SynopsisExtractNote = new(@"(?:^|\r\n|\r|\n|\* ?)Note(?: [1-9][0-9]?)?:", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex SynopsisRemoveSummary = new(@"\nSummary(:| by| written by| of the previous)[^\r\n]+", RegexOptions.Compiled);
-    private static readonly Regex SynopsisRemoveSource = new(@"(?:\r\n|\r|\n| )?(?:\(Sources?(?: *:?) *(?<source>[^\r\n\)]+)\)|\[Sources?(?: *:?) *(?<source>[^\r\n\]]+)\]|Sources?(?: *:?) *(?<source>[^\n\r\[\)\(]+)(?: ?\(edited\)|:)?)|\[[^\]]+\]$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex SynopsisRemoveSource = new(@"(?:\r\n|\r|\n| )?(?:\(Sources?\b(?: *:?) *(?<source>[^\r\n\)]+)\)|\[Sources?\b(?: *:?) *(?<source>[^\r\n\]]+)\]|(?:(?<![^\r\n])Sources?\b *:?|\bSources? *:) *(?<source>[^\n\r\[\)\(]+)(?: ?\(edited\)|:)?)|\[[^\]]+\]$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex SynopsisRemoveEmptyBrackets = new(@"\[\s*\]|\(\s*\)|\{\s*\}", RegexOptions.Singleline | RegexOptions.Compiled);
     private static readonly Regex SynopsisConvertNewLines = new(@"\r\n|\r", RegexOptions.Singleline | RegexOptions.Compiled);
     private static readonly Regex SynopsisCleanMultiEmptyLines = new(@"\n{2,}", RegexOptions.Singleline | RegexOptions.Compiled);

@@ -828,9 +828,6 @@ public class SeasonInfo : IExtendedItemInfo {
 
         // The default "season" for this season info.
         var episodeList = EpisodeList.Count == 0 ? AlternateEpisodesList : EpisodeList;
-        if (!episodeList.Any(eI => eI.IsAvailable))
-            return false;
-
-        return true;
+        return !episodeList.Any(eI => eI.IsAvailable);
     }
 }

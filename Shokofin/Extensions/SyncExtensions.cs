@@ -6,7 +6,7 @@ using Shokofin.API.Models;
 namespace Shokofin.Extensions;
 
 public static class SyncExtensions {
-    public static File.UserStats ToFileUserStats(this UserItemData userData) {
+    public static File.UserStats ToFileUserStats(this UserItemData userData, File.UserStats? existingUserStats = null) {
         TimeSpan? resumePosition = new TimeSpan(userData.PlaybackPositionTicks);
         if (Math.Floor(resumePosition.Value.TotalMilliseconds) == 0d)
             resumePosition = null;
@@ -16,6 +16,7 @@ public static class SyncExtensions {
             LastWatchedAt = userData.Played ? lastUpdated : null,
             ResumePosition = resumePosition,
             WatchedCount = userData.PlayCount,
+            ExtraData = existingUserStats?.ExtraData,
         };
     }
 

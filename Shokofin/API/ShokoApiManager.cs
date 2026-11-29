@@ -685,6 +685,10 @@ public partial class ShokoApiManager : IDisposable {
         if (await ApiClient.GetFile(fileId) is not { } file)
             return null;
 
+        // The cached file can predate Shoko linking it to the series.
+        if (!file.CrossReferences.Any(xref => xref.Series.Shoko?.ToString() == seriesId && xref.Episodes.All(e => e.Shoko.HasValue)) && await ApiClient.GetFile(fileId, refreshCache: true) is { } refreshedFile)
+            file = refreshedFile;
+
         return await CreateFileInfo(file, fileId, seriesId);
     }
 

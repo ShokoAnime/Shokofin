@@ -643,7 +643,7 @@ public class UserDataSyncManager {
                         Logger.LogDebug("{SyncDirection} user data for video {VideoName} successful. (User={UserId},File={FileId},Series={SeriesId})", SyncDirection.Export.ToString(), video.Name, userConfig.UserId, fileId, seriesId);
                     }
                     else if (localUserStats.LastPlayedDate.HasValue && localUserStats.LastPlayedDate.Value > remoteUserStats.LastUpdatedAt) {
-                        remoteUserStats = localUserStats.ToFileUserStats();
+                        remoteUserStats = localUserStats.ToFileUserStats(remoteUserStats);
                         remoteUserStats = await ApiClient.PutFileUserStats(fileId, remoteUserStats, userConfig.Token);
                         Logger.LogDebug("{SyncDirection} user data for video {VideoName} successful. (User={UserId},File={FileId},Series={SeriesId})", SyncDirection.Export.ToString(), video.Name, userConfig.UserId, fileId, seriesId);
                     }
@@ -689,7 +689,7 @@ public class UserDataSyncManager {
 
                     // Export if the local state is fresher then the remote state.
                     if (localUserStats.LastPlayedDate.Value > remoteUserStats.LastUpdatedAt) {
-                        remoteUserStats = localUserStats.ToFileUserStats();
+                        remoteUserStats = localUserStats.ToFileUserStats(remoteUserStats);
                         remoteUserStats = await ApiClient.PutFileUserStats(fileId, remoteUserStats, userConfig.Token);
                         Logger.LogDebug("{SyncDirection} user data for video {VideoName} successful. (User={UserId},File={FileId},Series={SeriesId})", SyncDirection.Export.ToString(), video.Name, userConfig.UserId, fileId, seriesId);
                     }
