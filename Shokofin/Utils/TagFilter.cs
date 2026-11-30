@@ -402,8 +402,10 @@ public static class TagFilter {
     /// The AniList tag rank (0-100) is mapped onto the AniDB tag weight scale
     /// (0-600) when checking the minimum weight, ranked tags follow the weighted
     /// include filter, and the AniList spoiler flags are mapped onto the global
-    /// and local spoiler include filters. AniList tags are flat, so the parent,
-    /// child, abstract and depth filters do not apply to them. Tags marked
+    /// and local spoiler include filters. AniList tags are grouped into
+    /// categories (e.g. "Theme-Drama"), but there are no parent/child relations
+    /// between the tags themselves, so the parent, child, abstract and depth
+    /// filters do not apply to them. Tags marked
     /// as adult content belong to <see cref="TagSource.AnilistAdultTags"/>, and
     /// all other tags to <see cref="TagSource.AnilistTags"/>. Genres are
     /// not ranked nor marked as spoilers, so only the exclude list applies to
