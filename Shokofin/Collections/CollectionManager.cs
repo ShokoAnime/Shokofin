@@ -454,7 +454,9 @@ public class CollectionManager(
                 .Select(subCollectionInfo => toCheck.TryGetValue(subCollectionInfo.Id, out var boxSet) ? boxSet : null)
                 .WhereNotNull()
                 .ToList();
+            // Movie series show up as shows in a shows library.
             var expectedShows = collectionInfo.Shows
+                .Concat(collectionInfo.Movies)
                 .SelectMany(showInfo => showDict.Where(pair => pair.Value.Id == showInfo.Id))
                 .Select(pair => pair.Key)
                 .ToList();
