@@ -448,21 +448,6 @@ public partial class ShokoApiManager : IDisposable {
             }
         );
 
-    /// <summary>
-    /// Get the AniList overviews for all AniList anime linked to the Shoko
-    /// series, but only if AniList is enabled as a description provider.
-    /// </summary>
-    private async Task<IReadOnlyList<Text>> GetAnilistOverviewsForSeries(ShokoSeries series) {
-        if (series.IDs.AniList.Count is 0 || !Plugin.Instance.Configuration.Description.IsProviderEnabled(TextUtility.DescriptionProvider.AniList))
-            return [];
-
-        var list = new List<Text>();
-        foreach (var anilistId in series.IDs.AniList.Distinct())
-            list.AddRange(await ApiClient.GetOverviewsForAnilistAnime(anilistId));
-        Logger.LogTrace("Found {Count} AniList overviews for series {SeriesId}. (AniList={AnilistIds})", list.Count, series.Id, string.Join(",", series.IDs.AniList));
-        return list;
-    }
-
     private async Task<string[]> GetProductionLocations(string seriesId) {
         var tags = await GetNamespacedTagsForSeries(seriesId);
         return TagFilter.GetProductionCountriesFromTags(tags);
@@ -1333,8 +1318,6 @@ public partial class ShokoApiManager : IDisposable {
                         Logger.LogTrace("Could not find TMDB entity to use for Shoko Series {SeriesTitle}. (Series={SeriesId})", series.Name, primaryId);
                 }
 
-                var anilistOverviews = await GetAnilistOverviewsForSeries(series);
-
                 SeasonInfo seasonInfo;
                 if (extraIds.Count > 0) {
                     var detailsIds = extraIds.Prepend(primaryId).ToList();
@@ -1353,13 +1336,13 @@ public partial class ShokoApiManager : IDisposable {
                         .ToDictionary(t => detailsIds[t.i], (t) => t.t);
 
                     // Create the season info using the merged details.
-                    seasonInfo = new SeasonInfo(ApiClient, series, extraIds, episodes, relations, tmdbEntity, seriesConfigurations, [.. tmdbSeasons], anilistOverviews);
+                    seasonInfo = new SeasonInfo(ApiClient, series, extraIds, episodes, relations, tmdbEntity, seriesConfigurations, [.. tmdbSeasons]);
                 }
                 else {
                     var relations = await ApiClient.GetRelationsForShokoSeries(primaryId);
                     var seriesConfigurations = new Dictionary<string, SeriesConfiguration>() { { primaryId, await GetSeriesConfiguration(primaryId) },
                     };
-                    seasonInfo = new SeasonInfo(ApiClient, series, extraIds, episodes, relations, tmdbEntity, seriesConfigurations, [.. tmdbSeasons], anilistOverviews);
+                    seasonInfo = new SeasonInfo(ApiClient, series, extraIds, episodes, relations, tmdbEntity, seriesConfigurations, [.. tmdbSeasons]);
                 }
 
                 foreach (var episode in episodes)

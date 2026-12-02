@@ -270,8 +270,7 @@ public class SeasonInfo : IExtendedItemInfo {
         IReadOnlyList<Relation> relations,
         ITmdbEntity? tmdbEntity,
         IReadOnlyDictionary<string, SeriesConfiguration> seriesConfigurationMap,
-        TmdbSeasonInfo[] tmdbSeasons,
-        IReadOnlyList<Text>? anilistOverviews = null
+        TmdbSeasonInfo[] tmdbSeasons
     ) {
         var seasonId = series.Id;
         var relationMap = relations
@@ -455,15 +454,6 @@ public class SeasonInfo : IExtendedItemInfo {
                 },
             ] : Array.Empty<Text>()),
             ..(tmdbEntity?.Overviews ?? []),
-            ..(anilistOverviews ?? [])
-                .Select(overview => new Text() {
-                    IsDefault = overview.IsDefault,
-                    IsPreferred = overview.IsPreferred,
-                    LanguageCode = overview.LanguageCode,
-                    Source = overview.Source,
-                    Value = TextUtility.SanitizeAnilistDescription(overview.Value),
-                })
-                .Where(overview => !string.IsNullOrEmpty(overview.Value)),
         ];
         Notes = notes;
         OriginalLanguageCode = null;

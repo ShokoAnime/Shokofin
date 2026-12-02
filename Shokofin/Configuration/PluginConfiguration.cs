@@ -314,15 +314,14 @@ public class PluginConfiguration : BasePluginConfiguration {
     public bool SynopsisCleanMiscLines { get; set; }
 
     /// <summary>
-    /// Remove the "summary" preface text in the AniDB description, and the
-    /// source credit in the AniDB and AniList descriptions for entries.
+    /// Remove the "summary" preface text in the AniDB description for entries.
     /// </summary>
     [JsonIgnore]
     public bool SynopsisRemoveSummary { get; set; }
 
     /// <summary>
-    /// Collapse up multiple empty lines into a single line in the AniDB and
-    /// AniList descriptions for entries.
+    /// Collapse up multiple empty lines into a single line in the AniDB
+    /// description for entries.
     /// </summary>
     [JsonIgnore]
     public bool SynopsisCleanMultiEmptyLines { get; set; }

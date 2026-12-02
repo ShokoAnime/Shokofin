@@ -213,7 +213,7 @@ export const LibraryMenu = globalThis.LibraryMenu;
  */
 
 /**
- * @typedef {"Shoko" | "AniDB" | "TvDB" | "TMDB" | "AniList"} DescriptionProvider
+ * @typedef {"Shoko" | "AniDB" | "TvDB" | "TMDB"} DescriptionProvider
  */
 
 /**
@@ -520,7 +520,7 @@ export const LibraryMenu = globalThis.LibraryMenu;
  *   AddExtraInfoToLinkName: boolean;
  *   MaxLinksPerTypeToShow: number;
  *   ThirdPartyDisplayLinkList: ThirdPartyLinkProvider[];
- *   ThirdPartyIdProviderList: Except<DescriptionProvider, "Shoko" | "AniList">[];
+ *   ThirdPartyIdProviderList: Except<DescriptionProvider, "Shoko">[];
  *   Title: AllTitlesConfiguration;
  *   MarkSpecialsWhenGrouped: boolean;
  *   AlwaysUseEpisodeTitleForTmdbMovies: boolean;
@@ -1455,10 +1455,9 @@ export function renderSortableCheckboxList(form, name, enabled, order) {
             isSortable,
             option: checkbox.dataset.option,
         }));
-    // Append any options missing from the saved order (e.g. newly added
-    // providers, or ones dropped by a save from a stale tab) so they
-    // stay visible and can be enabled.
-    order = [...new Set([...order, ...listItems.map((item) => item.option)])];
+    if (order.length === 0) {
+        order = listItems.map((item) => item.option);
+    }
     list.innerHTML = "";
     for (const option of order) {
         const { item, checkbox, isSortable } = listItems.find((item) => item.option === option) || {};

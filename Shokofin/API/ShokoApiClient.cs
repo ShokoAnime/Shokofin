@@ -636,11 +636,6 @@ public class ShokoApiClient : IDisposable {
             ? await GetOrNull<IReadOnlyList<MetadataTag>>($"/api/v3/Metadata/AniList/Series/{Uri.EscapeDataString(anilistId)}/Tags?kind={kind}&excludeOverviews=true") ?? []
             : [];
 
-    public async Task<IReadOnlyList<Text>> GetOverviewsForAnilistAnime(string anilistId)
-        => HasPluginsExposed
-            ? await GetOrNull<IReadOnlyList<Text>>($"/api/v3/Metadata/AniList/Series/{Uri.EscapeDataString(anilistId)}/Overviews") ?? []
-            : [];
-
     #endregion
 
     #region TMDB Episode

@@ -382,7 +382,7 @@ public class ShowInfo : IExtendedItemInfo {
             ? TextUtility.SanitizeAnidbDescription(group.Description)
             : group.Description;
         Overviews = [
-            ..defaultSeason.Overviews.Where(t => t.Source is "AniDB" or "AniList"),
+            ..defaultSeason.Overviews.Where(t => t.Source is "AniDB"),
             ..(tmdbEntity?.Overviews ?? []),
         ];
         Notes = defaultSeason.Notes;
