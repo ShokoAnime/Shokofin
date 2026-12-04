@@ -9,6 +9,30 @@
         "imageUrl": "https://raw.githubusercontent.com/ShokoAnime/Shokofin/metadata/banner.png",
         "versions": [
             {
+                "version": "6.1.0.412",
+                "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.4) for more info.\n\n---\n\n`fix`: **Add missing 'Film' release source enum value**.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.4/shoko_6.1.0.4_for_12.y.z.zip",
+                "checksum": "f11f03026711031a3ac225f85bd3e719",
+                "timestamp": "2026-12-04T04:01:53Z"
+            },
+            {
+                "version": "6.1.0.411",
+                "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.4) for more info.\n\n---\n\n`fix`: **Add missing 'Film' release source enum value**.",
+                "targetAbi": "10.11.11.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.4/shoko_6.1.0.4_for_10.11.z.zip",
+                "checksum": "80343c5dec25caa27ba5fe322f9ce3da",
+                "timestamp": "2026-12-04T04:02:06Z"
+            },
+            {
+                "version": "6.1.0.410",
+                "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.4) for more info.\n\n---\n\n`fix`: **Add missing 'Film' release source enum value**.",
+                "targetAbi": "10.10.7.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.4/shoko_6.1.0.4_for_10.10.z.zip",
+                "checksum": "cdc0fb4eae9596ff843bfd300749410e",
+                "timestamp": "2026-12-04T04:02:20Z"
+            },
+            {
                 "version": "6.1.0.312",
                 "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.3) for more info.\n\n---\n\n`fix`: **Add movie series shown as shows to group collections**:\n\nA Shoko series of the movie type shows up as a show in a shows library,\nbut the group collections only looked for it among the movies, so it was\nnever added to its group's collection.",
                 "targetAbi": "12.0.0.0",
@@ -63,30 +87,6 @@
                 "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.1/shoko_6.1.0.1_for_12.y.z.zip",
                 "checksum": "6a3d84b77eb65e3ec0b2c594e0c51a81",
                 "timestamp": "2026-11-27T19:44:01Z"
-            },
-            {
-                "version": "6.1.0.111",
-                "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.1) for more info.\n\n---\n\n`repo`: **Synchronize 'dev' branch with 'stable' branch**.",
-                "targetAbi": "10.11.11.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.1/shoko_6.1.0.1_for_10.11.z.zip",
-                "checksum": "454cb6a9f5b39e69dbe4f0815c120650",
-                "timestamp": "2026-11-27T19:44:08Z"
-            },
-            {
-                "version": "6.1.0.110",
-                "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.1) for more info.\n\n---\n\n`repo`: **Synchronize 'dev' branch with 'stable' branch**.",
-                "targetAbi": "10.10.7.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.1/shoko_6.1.0.1_for_10.10.z.zip",
-                "checksum": "60452f6829aaaed1009819e6b657ad7d",
-                "timestamp": "2026-11-27T19:44:14Z"
-            },
-            {
-                "version": "6.0.5.4012",
-                "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.0.5-dev.40) for more info.\n\n---\n\n`fix`: **Better logging and delete existing files**:\n\nBetter logging and delete the existing files when moving `.trickplay` directories into the underlying library",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.0.5-dev.40/shoko_6.0.5.40_for_12.y.z.zip",
-                "checksum": "cca1020119b06e54a7da89da190dd20b",
-                "timestamp": "2026-10-11T00:17:21Z"
             }
         ]
     }
