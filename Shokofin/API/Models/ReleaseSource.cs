@@ -13,5 +13,6 @@ public enum ReleaseSource {
     VHS = 6,
     VCD = 7,
     LaserDisc = 8,
-    Camera = 9
+    Camera = 9,
+    Film = 10,
 }
