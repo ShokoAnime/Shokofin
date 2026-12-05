@@ -9,6 +9,30 @@
         "imageUrl": "https://raw.githubusercontent.com/ShokoAnime/Shokofin/metadata/banner.png",
         "versions": [
             {
+                "version": "6.1.0.512",
+                "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.5) for more info.\n\n---\n\n`fix`: **Check the server again after it may have changed**:\n\n- The API the server exposes was only checked when Jellyfin started, so a server upgraded from 5.x to 6.x while Jellyfin ran kept being called through the 5.x routes and events\n- Forget it whenever the usage tracker stalls without a SignalR connection, and check it again before the next request that depends on it\n- Check it again when SignalR reconnects, and listen for the events of both APIs, as a server only sends one of them",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.5/shoko_6.1.0.5_for_12.y.z.zip",
+                "checksum": "e93b057246b2d7af28ab5cae3ead2d11",
+                "timestamp": "2026-12-05T05:33:25Z"
+            },
+            {
+                "version": "6.1.0.511",
+                "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.5) for more info.\n\n---\n\n`fix`: **Check the server again after it may have changed**:\n\n- The API the server exposes was only checked when Jellyfin started, so a server upgraded from 5.x to 6.x while Jellyfin ran kept being called through the 5.x routes and events\n- Forget it whenever the usage tracker stalls without a SignalR connection, and check it again before the next request that depends on it\n- Check it again when SignalR reconnects, and listen for the events of both APIs, as a server only sends one of them",
+                "targetAbi": "10.11.11.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.5/shoko_6.1.0.5_for_10.11.z.zip",
+                "checksum": "e07318726b6fd52cf35a0d78b4e694e9",
+                "timestamp": "2026-12-05T05:33:32Z"
+            },
+            {
+                "version": "6.1.0.510",
+                "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.5) for more info.\n\n---\n\n`fix`: **Check the server again after it may have changed**:\n\n- The API the server exposes was only checked when Jellyfin started, so a server upgraded from 5.x to 6.x while Jellyfin ran kept being called through the 5.x routes and events\n- Forget it whenever the usage tracker stalls without a SignalR connection, and check it again before the next request that depends on it\n- Check it again when SignalR reconnects, and listen for the events of both APIs, as a server only sends one of them",
+                "targetAbi": "10.10.7.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.5/shoko_6.1.0.5_for_10.10.z.zip",
+                "checksum": "caf2990031e0e697aafd603d699ab11c",
+                "timestamp": "2026-12-05T05:33:39Z"
+            },
+            {
                 "version": "6.1.0.412",
                 "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.4) for more info.\n\n---\n\n`fix`: **Add missing 'Film' release source enum value**.",
                 "targetAbi": "12.0.0.0",
@@ -63,30 +87,6 @@
                 "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.2/shoko_6.1.0.2_for_12.y.z.zip",
                 "checksum": "f5448ebabfbdb1cb9647fa834f742f7f",
                 "timestamp": "2026-11-29T22:34:36Z"
-            },
-            {
-                "version": "6.1.0.211",
-                "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.2) for more info.\n\n---\n\n`fix`: **Always report the vfs change as complete**:\n\nCloses #122\n\n`fix`: **Only strip whole-word source lines from descriptions**:\n\nCloses #121\n\n`fix`: **Stop reading stale cached files for new imports**:\n\nRefresh the cached file for every added or updated file event, and when the release is saved, instead of only when the event lacks complete cross-references. Also skip the cache for the managed folder listing and refetch the file once in the file info lookup when the cached copy isn't linked to the series yet.\n\nCloses #128\n\n`fix`: **Read the accessible flag of file locations**.\n\n`fix`: **Keep local alternate versions when merging on jellyfin 12**:\n\nJellyfin 12 deletes the local alternate versions a video owns once they're no longer listed on the video. Release the ownership before replacing them with linked alternate versions, or before splitting them.\n\nCloses #123\n\n`fix`: **Stop deleting seasons that have local files**:\n\nSeasonInfo.IsEmpty's default branch was inverted: it returned true when\nan episode in the season *was* available. With Shoko Server 6, which now\nfills EpisodeInfo.CrossReferences, every season with files counted as\nempty. With \"Add Missing Metadata\" off, CustomSeriesProvider then removed\nthose seasons on each scan, and Jellyfin deleted their episodes with them\n(and moved their watch state to placeholder user data).\n\n- Fix the inverted check in SeasonInfo.IsEmpty.\n- As a safety net, never remove a season that still holds episodes with a\n  real file path.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\nCloses #129\n\n`fix`: **Export user data to shoko server 6**:\n\nShoko Server 6 renamed the resume position and replaces the whole entry on update, so send both resume position names and send back any fields we don't track exactly as the server gave them.\n\nCo-authored-by: Kristijan1001 <Kristijan1001@users.noreply.github.com>\n\nCloses #124\nCloses #130",
-                "targetAbi": "10.11.11.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.2/shoko_6.1.0.2_for_10.11.z.zip",
-                "checksum": "ebb3b0a0966bec32d16d37ea46ac84d4",
-                "timestamp": "2026-11-29T22:34:43Z"
-            },
-            {
-                "version": "6.1.0.210",
-                "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.2) for more info.\n\n---\n\n`fix`: **Always report the vfs change as complete**:\n\nCloses #122\n\n`fix`: **Only strip whole-word source lines from descriptions**:\n\nCloses #121\n\n`fix`: **Stop reading stale cached files for new imports**:\n\nRefresh the cached file for every added or updated file event, and when the release is saved, instead of only when the event lacks complete cross-references. Also skip the cache for the managed folder listing and refetch the file once in the file info lookup when the cached copy isn't linked to the series yet.\n\nCloses #128\n\n`fix`: **Read the accessible flag of file locations**.\n\n`fix`: **Keep local alternate versions when merging on jellyfin 12**:\n\nJellyfin 12 deletes the local alternate versions a video owns once they're no longer listed on the video. Release the ownership before replacing them with linked alternate versions, or before splitting them.\n\nCloses #123\n\n`fix`: **Stop deleting seasons that have local files**:\n\nSeasonInfo.IsEmpty's default branch was inverted: it returned true when\nan episode in the season *was* available. With Shoko Server 6, which now\nfills EpisodeInfo.CrossReferences, every season with files counted as\nempty. With \"Add Missing Metadata\" off, CustomSeriesProvider then removed\nthose seasons on each scan, and Jellyfin deleted their episodes with them\n(and moved their watch state to placeholder user data).\n\n- Fix the inverted check in SeasonInfo.IsEmpty.\n- As a safety net, never remove a season that still holds episodes with a\n  real file path.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\nCloses #129\n\n`fix`: **Export user data to shoko server 6**:\n\nShoko Server 6 renamed the resume position and replaces the whole entry on update, so send both resume position names and send back any fields we don't track exactly as the server gave them.\n\nCo-authored-by: Kristijan1001 <Kristijan1001@users.noreply.github.com>\n\nCloses #124\nCloses #130",
-                "targetAbi": "10.10.7.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.2/shoko_6.1.0.2_for_10.10.z.zip",
-                "checksum": "7252321f426e6cabfb7767ce5a2fbe79",
-                "timestamp": "2026-11-29T22:34:50Z"
-            },
-            {
-                "version": "6.1.0.112",
-                "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.1) for more info.\n\n---\n\n`repo`: **Synchronize 'dev' branch with 'stable' branch**.",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.1/shoko_6.1.0.1_for_12.y.z.zip",
-                "checksum": "6a3d84b77eb65e3ec0b2c594e0c51a81",
-                "timestamp": "2026-11-27T19:44:01Z"
             }
         ]
     }
