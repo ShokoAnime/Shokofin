@@ -162,11 +162,16 @@ public class PluginConfiguration : BasePluginConfiguration {
     /// <summary>
     /// Which third party display providers to show links for in the UI.
     /// </summary>
-    public DescriptionProvider[] ThirdPartyDisplayLinkList { get; set; } = [
-        DescriptionProvider.Shoko,
-        DescriptionProvider.AniDB,
-        DescriptionProvider.TvDB,
-        DescriptionProvider.TMDB,
+    /// <remarks>
+    /// The item element name is pinned to the previous element type name to
+    /// stay compatible with existing configuration files.
+    /// </remarks>
+    [XmlArrayItem("DescriptionProvider")]
+    public ThirdPartyLinkProvider[] ThirdPartyDisplayLinkList { get; set; } = [
+        ThirdPartyLinkProvider.Shoko,
+        ThirdPartyLinkProvider.AniDB,
+        ThirdPartyLinkProvider.TvDB,
+        ThirdPartyLinkProvider.TMDB,
     ];
 
     #endregion

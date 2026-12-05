@@ -217,6 +217,10 @@ export const LibraryMenu = globalThis.LibraryMenu;
  */
 
 /**
+ * @typedef {"Shoko" | "AniDB" | "TvDB" | "TMDB" | "AniList" | "MAL"} ThirdPartyLinkProvider
+ */
+
+/**
  * @typedef {"Disabled" | "PlainText" | "Markdown"} DescriptionConversionMode
  */
 
@@ -225,7 +229,7 @@ export const LibraryMenu = globalThis.LibraryMenu;
  */
 
 /**
- * @typedef {"ContentIndicators" | "Dynamic" | "DynamicCast" | "DynamicEnding" | "Elements" | "ElementsPornographyAndSexualAbuse" | "ElementsTropesAndMotifs" | "Fetishes" | "OriginProduction" | "OriginDevelopment" | "SettingPlace" | "SettingTimePeriod" | "SettingTimeSeason" | "SourceMaterial" | "TargetAudience" | "TechnicalAspects" | "TechnicalAspectsAdaptions" | "TechnicalAspectsAwards" | "TechnicalAspectsMultiAnimeProjects" | "Themes" | "ThemesDeath" | "ThemesTales" | "Ungrouped" | "Unsorted" | "CustomTags"} TagSource
+ * @typedef {"ContentIndicators" | "Dynamic" | "DynamicCast" | "DynamicEnding" | "Elements" | "ElementsPornographyAndSexualAbuse" | "ElementsTropesAndMotifs" | "Fetishes" | "OriginProduction" | "OriginDevelopment" | "SettingPlace" | "SettingTimePeriod" | "SettingTimeSeason" | "SourceMaterial" | "TargetAudience" | "TechnicalAspects" | "TechnicalAspectsAdaptions" | "TechnicalAspectsAwards" | "TechnicalAspectsMultiAnimeProjects" | "Themes" | "ThemesDeath" | "ThemesTales" | "Ungrouped" | "Unsorted" | "CustomTags" | "TmdbKeywords" | "TmdbGenres" | "FirstYearlySeason" | "AllYearlySeasons" | "AnilistGenres" | "AnilistTags" | "AnilistAdultTags"} TagSource
  */
 
 /**
@@ -515,7 +519,7 @@ export const LibraryMenu = globalThis.LibraryMenu;
  *   ApiKey: string;
  *   AddExtraInfoToLinkName: boolean;
  *   MaxLinksPerTypeToShow: number;
- *   ThirdPartyDisplayLinkList: DescriptionProvider[];
+ *   ThirdPartyDisplayLinkList: ThirdPartyLinkProvider[];
  *   ThirdPartyIdProviderList: Except<DescriptionProvider, "Shoko">[];
  *   Title: AllTitlesConfiguration;
  *   MarkSpecialsWhenGrouped: boolean;
