@@ -51,19 +51,11 @@ public class VersionCheckTask(ILogger<VersionCheckTask> _logger, ILibraryManager
     /// <inheritdoc />
     public async Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken) {
         try {
-            var updated = false;
-            var version = await _apiClient.GetVersion();
-            if (version != null && (
-                Plugin.Instance.Configuration.ServerVersion == null ||
-                !string.Equals(version.ToString(), Plugin.Instance.Configuration.ServerVersion.ToString())
-            )) {
-                _logger.LogDebug("Found new Shoko Server version; {version}", version);
-                Plugin.Instance.Configuration.ServerVersion = version;
-                updated = true;
-            }
-
+            await _apiClient.CheckServer(cancellationToken);
             if (string.IsNullOrEmpty(Plugin.Instance.Configuration.ApiKey))
                 return;
+
+            var updated = false;
 
 
             var prefix = await _apiClient.GetWebPrefix();
@@ -73,20 +65,6 @@ public class VersionCheckTask(ILogger<VersionCheckTask> _logger, ILibraryManager
             )) {
                 _logger.LogDebug("Found new Shoko Server web prefix; {prefix}", prefix);
                 Plugin.Instance.Configuration.WebPrefix = prefix;
-                updated = true;
-            }
-
-            var hasPluginsExposed = await _apiClient.CheckIfPluginsExposed(cancellationToken);
-            if (Plugin.Instance.Configuration.HasPluginsExposed != hasPluginsExposed) {
-                _logger.LogDebug("Plugin based API; {hasPluginsExposed}", hasPluginsExposed);
-                Plugin.Instance.Configuration.HasPluginsExposed = hasPluginsExposed;
-                updated = true;
-            }
-
-            var hasSuggestionsExposed = await _apiClient.CheckIfSuggestionsExposed(cancellationToken);
-            if (Plugin.Instance.Configuration.HasSuggestionsExposed != hasSuggestionsExposed) {
-                _logger.LogDebug("Suggestions API; {hasSuggestionsExposed}", hasSuggestionsExposed);
-                Plugin.Instance.Configuration.HasSuggestionsExposed = hasSuggestionsExposed;
                 updated = true;
             }
 
