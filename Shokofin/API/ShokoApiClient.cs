@@ -42,19 +42,33 @@ public class ShokoApiClient : IDisposable {
 
     private bool _connectionUsable;
 
-    private static bool HasPluginsExposed {
-        get => Plugin.Instance.Configuration.HasPluginsExposed;
-        set {
-            Plugin.Instance.Configuration.HasPluginsExposed = value;
-            Plugin.Instance.UpdateConfiguration();
+    private static readonly TimeSpan _serverCheckRetryDelay = TimeSpan.FromMinutes(1);
+
+    private readonly SemaphoreSlim _serverCheckLock = new(1, 1);
+
+    private volatile bool _isServerKnown;
+
+    private DateTime _nextServerCheckAt = DateTime.MinValue;
+
+    /// <summary>
+    /// Whether something watches the connection to the server, so what we
+    /// know about it stays true until it says otherwise. The SignalR
+    /// connection does: the server restarts to be upgraded, and we check it
+    /// again when we reconnect.
+    /// </summary>
+    public bool IsServerWatched { get; set; }
+
+    private bool HasPluginsExposed {
+        get {
+            EnsureServerKnown();
+            return Plugin.Instance.Configuration.HasPluginsExposed;
         }
     }
 
-    private static bool HasSuggestionsExposed {
-        get => Plugin.Instance.Configuration.HasSuggestionsExposed;
-        set {
-            Plugin.Instance.Configuration.HasSuggestionsExposed = value;
-            Plugin.Instance.UpdateConfiguration();
+    private bool HasSuggestionsExposed {
+        get {
+            EnsureServerKnown();
+            return Plugin.Instance.Configuration.HasSuggestionsExposed;
         }
     }
 
@@ -85,6 +99,102 @@ public class ShokoApiClient : IDisposable {
         Plugin.Instance.ConfigurationChanged -= OnConfigurationChanged;
     }
 
+    #region Server
+
+    /// <summary>
+    /// Forget what we know about the server, so it is checked again before
+    /// the next request that depends on it.
+    /// </summary>
+    public void ForgetServer() {
+        _isServerKnown = false;
+        _nextServerCheckAt = DateTime.MinValue;
+    }
+
+    private void EnsureServerKnown() {
+        if (_isServerKnown || DateTime.UtcNow < _nextServerCheckAt)
+            return;
+
+        Task.Run(async () => {
+            var result = (Updated: false, Changed: false);
+            await _serverCheckLock.WaitAsync();
+            try {
+                if (!_isServerKnown && DateTime.UtcNow >= _nextServerCheckAt)
+                    result = await CheckServerLocked(default);
+            }
+            finally {
+                _serverCheckLock.Release();
+            }
+            OnServerChecked(result);
+        }).GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Check which version of the server we are connected to and which APIs
+    /// it exposes, and remember it.
+    /// </summary>
+    /// <returns>Whether the server's API changed since we last checked.</returns>
+    public async Task<bool> CheckServer(CancellationToken cancellationToken = default) {
+        (bool Updated, bool Changed) result;
+        await _serverCheckLock.WaitAsync(cancellationToken);
+        try {
+            result = await CheckServerLocked(cancellationToken);
+        }
+        finally {
+            _serverCheckLock.Release();
+        }
+        OnServerChecked(result);
+        return result.Changed;
+    }
+
+    // Outside the lock, as the configuration's listeners may check the server too.
+    private void OnServerChecked((bool Updated, bool Changed) result) {
+        if (result.Updated)
+            Plugin.Instance.UpdateConfiguration();
+
+        // The cached responses came from the other API.
+        if (result.Changed)
+            Clear();
+    }
+
+    private async Task<(bool Updated, bool Changed)> CheckServerLocked(CancellationToken cancellationToken) {
+        var config = Plugin.Instance.Configuration;
+        var version = await GetVersion();
+        if (version is null) {
+            // Unreachable; keep what we had and try again in a while.
+            _nextServerCheckAt = DateTime.UtcNow + _serverCheckRetryDelay;
+            return (false, false);
+        }
+
+        var updated = false;
+        if (config.ServerVersion is null || !string.Equals(version.ToString(), config.ServerVersion.ToString())) {
+            _logger.LogDebug("Found new Shoko Server version; {version}", version);
+            config.ServerVersion = version;
+            updated = true;
+        }
+
+        var changed = false;
+        if (!string.IsNullOrEmpty(config.ApiKey)) {
+            var hasPluginsExposed = await CheckIfPluginsExposed(cancellationToken);
+            if (config.HasPluginsExposed != hasPluginsExposed) {
+                _logger.LogDebug("Plugin based API; {hasPluginsExposed}", hasPluginsExposed);
+                config.HasPluginsExposed = hasPluginsExposed;
+                updated = changed = true;
+            }
+
+            var hasSuggestionsExposed = await CheckIfSuggestionsExposed(cancellationToken);
+            if (config.HasSuggestionsExposed != hasSuggestionsExposed) {
+                _logger.LogDebug("Suggestions API; {hasSuggestionsExposed}", hasSuggestionsExposed);
+                config.HasSuggestionsExposed = hasSuggestionsExposed;
+                updated = changed = true;
+            }
+        }
+
+        _isServerKnown = true;
+        return (updated, changed);
+    }
+
+    #endregion
+
     private void OnConfigurationChanged(object? sender, PluginConfiguration config) {
         var maxRequests = config.Debug.MaxInFlightRequests;
         if (maxRequests != _maxInFlightRequests) {
@@ -101,21 +211,17 @@ public class ShokoApiClient : IDisposable {
         var connectionUsable = config.IsConnectionUsable;
         if (_connectionUsable != connectionUsable) {
             _connectionUsable = connectionUsable;
-            if (connectionUsable) {
-                var hasPluginsExposed = Task.Run(() => CheckIfPluginsExposed()).GetAwaiter().GetResult();
-                if (hasPluginsExposed != HasPluginsExposed) {
-                    HasPluginsExposed = hasPluginsExposed;
-                }
-
-                var hasSuggestionsExposed = Task.Run(() => CheckIfSuggestionsExposed()).GetAwaiter().GetResult();
-                if (hasSuggestionsExposed != HasSuggestionsExposed) {
-                    HasSuggestionsExposed = hasSuggestionsExposed;
-                }
-            }
+            if (connectionUsable)
+                ForgetServer();
         }
     }
 
     private void OnTrackerStalled(object? sender, EventArgs eventArgs) {
+        // Without a watched connection we cannot tell whether the server was
+        // upgraded while we were idle, so check it again on the next request.
+        if (!IsServerWatched)
+            ForgetServer();
+
         if (Plugin.Instance.Configuration.Debug.AutoClearClientCache)
             Clear();
     }
@@ -413,8 +519,8 @@ public class ShokoApiClient : IDisposable {
 
     public async Task<ListResult<File>> GetFilesInManagedFolder(int managedFolderId, string subPath, int page = 1)
         => HasPluginsExposed
-            ? await GetOrNull<ListResult<File>>($"/api/v3/ManagedFolder/{managedFolderId}/File?pageSize=1000&page={page}&include=XRefs&folderPath={Uri.EscapeDataString(subPath)}") ?? new()
-            : await GetOrNull<ListResult<File>>($"/api/v3/ImportFolder/{managedFolderId}/File?pageSize=1000&page={page}&include=XRefs&folderPath={Uri.EscapeDataString(subPath)}") ?? new();
+            ? await GetOrNull<ListResult<File>>($"/api/v3/ManagedFolder/{managedFolderId}/File?pageSize=1000&page={page}&include=XRefs&folderPath={Uri.EscapeDataString(subPath)}", skipCache: true) ?? new()
+            : await GetOrNull<ListResult<File>>($"/api/v3/ImportFolder/{managedFolderId}/File?pageSize=1000&page={page}&include=XRefs&folderPath={Uri.EscapeDataString(subPath)}", skipCache: true) ?? new();
 
     #endregion
 

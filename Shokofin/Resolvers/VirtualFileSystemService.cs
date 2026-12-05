@@ -429,57 +429,59 @@ public class VirtualFileSystemService {
 
             var pathToReport = pathToClean ?? Path.GetDirectoryName(path)!;
             LibraryMonitor.ReportFileSystemChangeBeginning(pathToReport);
+            LinkGenerationResult result;
+            try {
+                // Generate any new structure in the VFS.
+                result = await GenerateStructure(collectionType, vfsPath, allFiles, cancellationToken: cancellationToken);
 
-            // Generate any new structure in the VFS.
-            var result = await GenerateStructure(collectionType, vfsPath, allFiles, cancellationToken: cancellationToken);
-
-            // Detect path changes and migrate user data to new paths before
-            // cleaning up the old structure.
-            if (!string.IsNullOrEmpty(pathToClean)) {
-                var oldPaths = GetFilePaths(
-                    pathToClean,
-                    recursive: true,
-                    extensions: NamingOptions.VideoFileExtensions,
-                    cancellationToken: cancellationToken
-                ).ToHashSet();
-                var oldToNewPathMap = BuildPathChangeMap(vfsPath, oldPaths, result.Paths.ToArray());
-                if (oldToNewPathMap.Count > 0) {
-                    Logger.LogInformation("Detected {Count} VFS path changes, migrating user data…", oldToNewPathMap.Count);
-                    UserDataMigrationService.MigratePaths(oldToNewPathMap);
-                }
-            }
-
-            // Cleanup any residual entries from old structure in the VFS if interactive
-            // generation is disabled, or if it's enabled and we generated something new.
-            if (!string.IsNullOrEmpty(pathToClean)) {
-                if (lastGeneratedAt.HasValue) {
-                    var newPaths = result.Paths.ToArray();
-                    // Collect the bag to filter out the removed files.
-                    var fileSeriesIdSet = knownFileSeriesBag!.ToArray().ToHashSet();
-                    // For now we're overcompensating when "cleaning" by also checking
-                    // all other videos in the directory when iterative generation is enabled,
-                    // so we move the sub/audio files and trickplay directories if necessary.
-                    var allPaths = GetFilePaths(
+                // Detect path changes and migrate user data to new paths before
+                // cleaning up the old structure.
+                if (!string.IsNullOrEmpty(pathToClean)) {
+                    var oldPaths = GetFilePaths(
                         pathToClean,
                         recursive: true,
                         extensions: NamingOptions.VideoFileExtensions,
-                        filter: (path, __) => TryGetIdsForPath(path, out var fileId, out var seresId) && fileSeriesIdSet.Contains((fileId, seresId)),
                         cancellationToken: cancellationToken
-                    );
-                    result.SkippedVideos = allPaths.Except(newPaths).Count();
-                    result += CleanupStructure(vfsPath, pathToClean, allPaths, cancellationToken: cancellationToken);
-                    // The resolver only care about the new files, if any, so revert the
-                    // paths back to the original ones after the cleanup.
-                    result.Paths = [.. newPaths];
+                    ).ToHashSet();
+                    var oldToNewPathMap = BuildPathChangeMap(vfsPath, oldPaths, result.Paths.ToArray());
+                    if (oldToNewPathMap.Count > 0) {
+                        Logger.LogInformation("Detected {Count} VFS path changes, migrating user data…", oldToNewPathMap.Count);
+                        UserDataMigrationService.MigratePaths(oldToNewPathMap);
+                    }
                 }
-                else {
-                    var allPaths = result.Paths.ToArray();
-                    result += CleanupStructure(vfsPath, pathToClean, allPaths, cancellationToken: cancellationToken);
+
+                // Cleanup any residual entries from old structure in the VFS if interactive
+                // generation is disabled, or if it's enabled and we generated something new.
+                if (!string.IsNullOrEmpty(pathToClean)) {
+                    if (lastGeneratedAt.HasValue) {
+                        var newPaths = result.Paths.ToArray();
+                        // Collect the bag to filter out the removed files.
+                        var fileSeriesIdSet = knownFileSeriesBag!.ToArray().ToHashSet();
+                        // For now we're overcompensating when "cleaning" by also checking
+                        // all other videos in the directory when iterative generation is enabled,
+                        // so we move the sub/audio files and trickplay directories if necessary.
+                        var allPaths = GetFilePaths(
+                            pathToClean,
+                            recursive: true,
+                            extensions: NamingOptions.VideoFileExtensions,
+                            filter: (path, __) => TryGetIdsForPath(path, out var fileId, out var seresId) && fileSeriesIdSet.Contains((fileId, seresId)),
+                            cancellationToken: cancellationToken
+                        );
+                        result.SkippedVideos = allPaths.Except(newPaths).Count();
+                        result += CleanupStructure(vfsPath, pathToClean, allPaths, cancellationToken: cancellationToken);
+                        // The resolver only care about the new files, if any, so revert the
+                        // paths back to the original ones after the cleanup.
+                        result.Paths = [.. newPaths];
+                    }
+                    else {
+                        var allPaths = result.Paths.ToArray();
+                        result += CleanupStructure(vfsPath, pathToClean, allPaths, cancellationToken: cancellationToken);
+                    }
                 }
             }
-
-            // Report the change to the library monitor.
-            LibraryMonitor.ReportFileSystemChangeComplete(pathToReport, false);
+            finally {
+                LibraryMonitor.ReportFileSystemChangeComplete(pathToReport, false);
+            }
 
             // Save which paths we've already generated so we can skip generation
             // for them and their sub-paths later, and also print the result.

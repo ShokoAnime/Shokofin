@@ -410,6 +410,10 @@ public class MergeVersionsManager {
 
         var orderedVideos = await OrderVideos(videos);
         var (primaryVideo, primarySortName) = orderedVideos[0];
+#if NET10_0_OR_GREATER
+        foreach (var video in videos)
+            await ReleaseLocalAlternateVersions(video, videos);
+#endif
 
         // Process the other videos and link them to the primary video if
         // they're not already linked.
@@ -547,6 +551,11 @@ public class MergeVersionsManager {
         // Clean the current video if it's not already clean.
         if (video.PrimaryVersionId is { } || video.ForcedSortName is not null || video.LinkedAlternateVersions.Length > 0 || video.LocalAlternateVersions.Length > 0) {
             _logger.LogTrace("Cleaning up video. (PrimaryVideo={PrimaryVideoId},Video={VideoId},Depth={Depth})", video.PrimaryVersionId, video.Id, depth);
+#if NET10_0_OR_GREATER
+            await ReleaseLocalAlternateVersions(video, Array.Empty<TVideo>());
+            if (!video.OwnerId.Equals(Guid.Empty) && visited.Contains(video.OwnerId))
+                video.OwnerId = Guid.Empty;
+#endif
             video.SetPrimaryVersionId(null);
             video.ForcedSortName = null;
             video.LocalAlternateVersions = [];
@@ -557,6 +566,25 @@ public class MergeVersionsManager {
             _logger.LogTrace("Video is already clean. (PrimaryVideo={PrimaryVideoId},Video={VideoId},Depth={Depth})", video.PrimaryVersionId, video.Id, depth);
         }
     }
+
+#if NET10_0_OR_GREATER
+    /// <summary>
+    /// Jellyfin 12 deletes the local alternate versions a video owns once
+    /// they're no longer listed on the video, so release the ownership before
+    /// we clear the list.
+    /// </summary>
+    private async Task ReleaseLocalAlternateVersions<TVideo>(Video video, IReadOnlyList<TVideo> knownVideos) where TVideo : Video {
+        foreach (var localVersionId in video.GetLocalAlternateVersionIds().ToList()) {
+            var localVersion = knownVideos.FirstOrDefault(v => v.Id.Equals(localVersionId)) as Video ?? _libraryManager.GetItemById(localVersionId) as Video;
+            if (localVersion is null || !localVersion.OwnerId.Equals(video.Id))
+                continue;
+
+            _logger.LogTrace("Releasing local alternate version. (Video={VideoId},LocalVersion={LocalVersionId})", video.Id, localVersion.Id);
+            localVersion.OwnerId = Guid.Empty;
+            await localVersion.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, CancellationToken.None);
+        }
+    }
+#endif
 
     private static MergeVersionSortSelector[] GetOrderedSelectors()
         => Plugin.Instance.Configuration.MergeVersionSortSelectorOrder.Where((t) => Plugin.Instance.Configuration.MergeVersionSortSelectorList.Contains(t)).ToArray();

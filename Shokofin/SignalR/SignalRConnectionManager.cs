@@ -77,43 +77,44 @@ public class SignalRConnectionManager {
         connection.Reconnecting += OnReconnecting;
         connection.Reconnected += OnReconnected;
 
-        if (Plugin.Instance.Configuration.HasPluginsExposed) {
-            // Attach metadata events.
-            connection.On<EpisodeInfoUpdatedEventArgs>("metadata:episode.added", OnInfoUpdated);
-            connection.On<EpisodeInfoUpdatedEventArgs>("metadata:episode.updated", OnInfoUpdated);
-            connection.On<EpisodeInfoUpdatedEventArgs>("metadata:episode.removed", OnInfoUpdated);
-            connection.On<SeriesInfoUpdatedEventArgs>("metadata:series.added", OnInfoUpdated);
-            connection.On<SeriesInfoUpdatedEventArgs>("metadata:series.updated", OnInfoUpdated);
-            connection.On<SeriesInfoUpdatedEventArgs>("metadata:series.removed", OnInfoUpdated);
-            connection.On<MovieInfoUpdatedEventArgs>("metadata:movie.added", OnInfoUpdated);
-            connection.On<MovieInfoUpdatedEventArgs>("metadata:movie.updated", OnInfoUpdated);
-            connection.On<MovieInfoUpdatedEventArgs>("metadata:movie.removed", OnInfoUpdated);
+        // Attach the events of both APIs: a server only sends one of them, and
+        // it may be upgraded from 5.x to 6.x while we stay connected.
 
-            // Attach release events.
-            connection.On<ReleaseSavedEventArgs>("release:saved", OnReleaseSaved);
+        // Attach 6.x metadata events.
+        connection.On<EpisodeInfoUpdatedEventArgs>("metadata:episode.added", OnInfoUpdated);
+        connection.On<EpisodeInfoUpdatedEventArgs>("metadata:episode.updated", OnInfoUpdated);
+        connection.On<EpisodeInfoUpdatedEventArgs>("metadata:episode.removed", OnInfoUpdated);
+        connection.On<SeriesInfoUpdatedEventArgs>("metadata:series.added", OnInfoUpdated);
+        connection.On<SeriesInfoUpdatedEventArgs>("metadata:series.updated", OnInfoUpdated);
+        connection.On<SeriesInfoUpdatedEventArgs>("metadata:series.removed", OnInfoUpdated);
+        connection.On<MovieInfoUpdatedEventArgs>("metadata:movie.added", OnInfoUpdated);
+        connection.On<MovieInfoUpdatedEventArgs>("metadata:movie.updated", OnInfoUpdated);
+        connection.On<MovieInfoUpdatedEventArgs>("metadata:movie.removed", OnInfoUpdated);
 
-            // Attach file events.
-            connection.On<FileEventArgs>("file:deleted", OnFileDeleted);
-            connection.On<FileMovedEventArgs>("file:relocated", OnFileRelocated);
-        }
-        else {
-            // Attach refresh events.
-            connection.On<EpisodeInfoUpdatedEventArgs>("ShokoEvent:EpisodeUpdated", OnInfoUpdated);
-            connection.On<SeriesInfoUpdatedEventArgs>("ShokoEvent:SeriesUpdated", OnInfoUpdated);
-            connection.On<MovieInfoUpdatedEventArgs>("ShokoEvent:MovieUpdated", OnInfoUpdated);
+        // Attach 6.x release events.
+        connection.On<ReleaseSavedEventArgs>("release:saved", OnReleaseSaved);
 
-            // Attach file events.
-            connection.On<FileEventArgs>("ShokoEvent:FileMatched", OnFileMatched);
-            connection.On<FileEventArgs>("ShokoEvent:FileDeleted", OnFileDeleted);
-            connection.On<FileMovedEventArgs>("ShokoEvent:FileMoved", OnFileRelocated);
-            connection.On<FileRenamedEventArgs>("ShokoEvent:FileRenamed", OnFileRelocated);
-        }
+        // Attach 6.x file events.
+        connection.On<FileEventArgs>("file:deleted", OnFileDeleted);
+        connection.On<FileMovedEventArgs>("file:relocated", OnFileRelocated);
+
+        // Attach 5.x refresh events.
+        connection.On<EpisodeInfoUpdatedEventArgs>("ShokoEvent:EpisodeUpdated", OnInfoUpdated);
+        connection.On<SeriesInfoUpdatedEventArgs>("ShokoEvent:SeriesUpdated", OnInfoUpdated);
+        connection.On<MovieInfoUpdatedEventArgs>("ShokoEvent:MovieUpdated", OnInfoUpdated);
+
+        // Attach 5.x file events.
+        connection.On<FileEventArgs>("ShokoEvent:FileMatched", OnFileMatched);
+        connection.On<FileEventArgs>("ShokoEvent:FileDeleted", OnFileDeleted);
+        connection.On<FileMovedEventArgs>("ShokoEvent:FileMoved", OnFileRelocated);
+        connection.On<FileRenamedEventArgs>("ShokoEvent:FileRenamed", OnFileRelocated);
 
         EventSubmitterLease = Events.RegisterEventSubmitter();
         try {
             Logger.LogInformation("Connecting to Shoko Server.");
 
             await connection.StartAsync();
+            ApiClient.IsServerWatched = true;
 
             Logger.LogInformation("Connected to Shoko Server.");
         }
@@ -127,17 +128,23 @@ public class SignalRConnectionManager {
         }
     }
 
-    private Task OnReconnected(string? connectionId) {
+    private async Task OnReconnected(string? connectionId) {
         Logger.LogInformation("Reconnected to Shoko Server. (Connection={ConnectionId})", connectionId);
-        return Task.CompletedTask;
+
+        // The server may have been upgraded while we were away.
+        await ApiClient.CheckServer();
+        ApiClient.IsServerWatched = true;
     }
 
     private Task OnReconnecting(Exception? exception) {
+        ApiClient.IsServerWatched = false;
         Logger.LogWarning(exception, "Disconnected from Shoko Server. Attempting to reconnect…");
         return Task.CompletedTask;
     }
 
     private Task OnDisconnected(Exception? exception) {
+        ApiClient.IsServerWatched = false;
+
         // Graceful disconnection.
         if (exception == null)
             Logger.LogInformation("Gracefully disconnected from Shoko Server.");
@@ -152,6 +159,7 @@ public class SignalRConnectionManager {
 
         var connection = Connection;
         Connection = null;
+        ApiClient.IsServerWatched = false;
 
         if (connection.State != HubConnectionState.Disconnected)
             await connection.StopAsync();
@@ -233,7 +241,7 @@ public class SignalRConnectionManager {
     }
 
     private async Task OnReleaseSaved(IReleaseSavedEventArgs eventArgs0) {
-        if (await ApiClient.GetFile(eventArgs0.FileId.ToString()) is not { } file) {
+        if (await ApiClient.GetFile(eventArgs0.FileId.ToString(), refreshCache: true) is not { } file) {
             Logger.LogDebug("File not found; {VideoId}", eventArgs0.FileId);
             return;
         }

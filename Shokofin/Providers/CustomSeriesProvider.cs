@@ -95,8 +95,11 @@ public class CustomSeriesProvider(ILogger<CustomSeriesProvider> _logger, Virtual
                 knownSeasonIds.Add(0);
 
             // Remove unknown or unwanted seasons.
+            // Jellyfin deletes a season's children together with the season, so
+            // never remove a season that still holds episodes with local files.
             var toRemoveSeasons = seasons.ExceptBy(knownSeasonIds, season => season.Key)
                 .Where(season => string.IsNullOrEmpty(season.Value.Path) || season.Value.IsVirtualItem)
+                .Where(season => !season.Value.Children.OfType<Episode>().Any(episode => !string.IsNullOrEmpty(episode.Path) && !episode.IsVirtualItem))
                 .ToList();
             foreach (var (seasonNumber, season) in toRemoveSeasons) {
                 _logger.LogDebug("Removing Season {SeasonNumber} for Series {SeriesName} (MainSeason={MainSeasonId})", seasonNumber, series.Name, seasonId);
