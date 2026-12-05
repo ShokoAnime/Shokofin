@@ -9,6 +9,30 @@
         "imageUrl": "https://raw.githubusercontent.com/ShokoAnime/Shokofin/metadata/banner.png",
         "versions": [
             {
+                "version": "6.1.1.112",
+                "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.1-dev.1) for more info.\n\n---\n\n`repo`: **Synchronize 'dev' branch with 'stable' branch**.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.1-dev.1/shoko_6.1.1.1_for_12.y.z.zip",
+                "checksum": "27713393ce3d8ff0414467ff1c52ce80",
+                "timestamp": "2026-12-05T08:28:29Z"
+            },
+            {
+                "version": "6.1.1.111",
+                "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.1-dev.1) for more info.\n\n---\n\n`repo`: **Synchronize 'dev' branch with 'stable' branch**.",
+                "targetAbi": "10.11.11.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.1-dev.1/shoko_6.1.1.1_for_10.11.z.zip",
+                "checksum": "7288c4732231541938f709fbd7a1dcf0",
+                "timestamp": "2026-12-05T08:28:38Z"
+            },
+            {
+                "version": "6.1.1.110",
+                "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.1-dev.1) for more info.\n\n---\n\n`repo`: **Synchronize 'dev' branch with 'stable' branch**.",
+                "targetAbi": "10.10.7.0",
+                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.1-dev.1/shoko_6.1.1.1_for_10.10.z.zip",
+                "checksum": "8aaa70a04fcc6a039bbf05f13c5276e6",
+                "timestamp": "2026-12-05T08:28:47Z"
+            },
+            {
                 "version": "6.1.0.512",
                 "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.5) for more info.\n\n---\n\n`fix`: **Check the server again after it may have changed**:\n\n- The API the server exposes was only checked when Jellyfin started, so a server upgraded from 5.x to 6.x while Jellyfin ran kept being called through the 5.x routes and events\n- Forget it whenever the usage tracker stalls without a SignalR connection, and check it again before the next request that depends on it\n- Check it again when SignalR reconnects, and listen for the events of both APIs, as a server only sends one of them",
                 "targetAbi": "12.0.0.0",
@@ -63,30 +87,6 @@
                 "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.3/shoko_6.1.0.3_for_12.y.z.zip",
                 "checksum": "db3e9412cd1d2991a58385a5f98ca2a9",
                 "timestamp": "2026-12-01T03:50:25Z"
-            },
-            {
-                "version": "6.1.0.311",
-                "changelog": "Only compatible with **10.11.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.3) for more info.\n\n---\n\n`fix`: **Add movie series shown as shows to group collections**:\n\nA Shoko series of the movie type shows up as a show in a shows library,\nbut the group collections only looked for it among the movies, so it was\nnever added to its group's collection.",
-                "targetAbi": "10.11.11.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.3/shoko_6.1.0.3_for_10.11.z.zip",
-                "checksum": "d3681498bb3435bbce6231636629a936",
-                "timestamp": "2026-12-01T03:50:36Z"
-            },
-            {
-                "version": "6.1.0.310",
-                "changelog": "Only compatible with **10.10.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.3) for more info.\n\n---\n\n`fix`: **Add movie series shown as shows to group collections**:\n\nA Shoko series of the movie type shows up as a show in a shows library,\nbut the group collections only looked for it among the movies, so it was\nnever added to its group's collection.",
-                "targetAbi": "10.10.7.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.3/shoko_6.1.0.3_for_10.10.z.zip",
-                "checksum": "8bfeb07a3646f1f4a5bdc0a7892d09b8",
-                "timestamp": "2026-12-01T03:50:47Z"
-            },
-            {
-                "version": "6.1.0.212",
-                "changelog": "Only compatible with **12.y.z**.\n\nSee the [release notes](https://github.com/ShokoAnime/Shokofin/releases/tag/v6.1.0-dev.2) for more info.\n\n---\n\n`fix`: **Always report the vfs change as complete**:\n\nCloses #122\n\n`fix`: **Only strip whole-word source lines from descriptions**:\n\nCloses #121\n\n`fix`: **Stop reading stale cached files for new imports**:\n\nRefresh the cached file for every added or updated file event, and when the release is saved, instead of only when the event lacks complete cross-references. Also skip the cache for the managed folder listing and refetch the file once in the file info lookup when the cached copy isn't linked to the series yet.\n\nCloses #128\n\n`fix`: **Read the accessible flag of file locations**.\n\n`fix`: **Keep local alternate versions when merging on jellyfin 12**:\n\nJellyfin 12 deletes the local alternate versions a video owns once they're no longer listed on the video. Release the ownership before replacing them with linked alternate versions, or before splitting them.\n\nCloses #123\n\n`fix`: **Stop deleting seasons that have local files**:\n\nSeasonInfo.IsEmpty's default branch was inverted: it returned true when\nan episode in the season *was* available. With Shoko Server 6, which now\nfills EpisodeInfo.CrossReferences, every season with files counted as\nempty. With \"Add Missing Metadata\" off, CustomSeriesProvider then removed\nthose seasons on each scan, and Jellyfin deleted their episodes with them\n(and moved their watch state to placeholder user data).\n\n- Fix the inverted check in SeasonInfo.IsEmpty.\n- As a safety net, never remove a season that still holds episodes with a\n  real file path.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\nCloses #129\n\n`fix`: **Export user data to shoko server 6**:\n\nShoko Server 6 renamed the resume position and replaces the whole entry on update, so send both resume position names and send back any fields we don't track exactly as the server gave them.\n\nCo-authored-by: Kristijan1001 <Kristijan1001@users.noreply.github.com>\n\nCloses #124\nCloses #130",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ShokoAnime/Shokofin/releases/download/v6.1.0-dev.2/shoko_6.1.0.2_for_12.y.z.zip",
-                "checksum": "f5448ebabfbdb1cb9647fa834f742f7f",
-                "timestamp": "2026-11-29T22:34:36Z"
             }
         ]
     }
