@@ -12,6 +12,7 @@ using MediaBrowser.Model.IO;
 using MediaBrowser.Model.Providers;
 using Microsoft.Extensions.Logging;
 using Shokofin.API;
+using Shokofin.Extensions;
 using Shokofin.ExternalIds;
 using Shokofin.Utils;
 
@@ -82,7 +83,7 @@ public class SeriesProvider(IHttpClientFactory _httpClientFactory, ILogger<Serie
             result.HasMetadata = true;
             result.ResetPeople();
             foreach (var person in showInfo.Staff)
-                result.AddPerson(person);
+                result.AddPerson(person.Clone());
 
             var config = Plugin.Instance.Configuration;
             result.Item.SetProviderId(ShokoInternalId.Name, showInfo.InternalId);
