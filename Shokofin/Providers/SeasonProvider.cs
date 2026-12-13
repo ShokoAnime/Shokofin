@@ -72,7 +72,7 @@ public class SeasonProvider(IHttpClientFactory _httpClientFactory, ILogger<Seaso
             result.HasMetadata = true;
             result.ResetPeople();
             foreach (var person in seasonInfo.Staff)
-                result.AddPerson(person);
+                result.AddPerson(person.Clone());
 
             return result;
         }

@@ -9,6 +9,7 @@ using MediaBrowser.Model.Entities;
 using MediaBrowser.Model.Providers;
 using Microsoft.Extensions.Logging;
 using Shokofin.API;
+using Shokofin.Extensions;
 using Shokofin.ExternalIds;
 using Shokofin.Utils;
 
@@ -72,7 +73,7 @@ public class MovieProvider(IHttpClientFactory _httpClientFactory, ILogger<MovieP
 
             result.ResetPeople();
             foreach (var person in episodeInfo.Staff)
-                result.AddPerson(person);
+                result.AddPerson(person.Clone());
 
             return result;
         }
